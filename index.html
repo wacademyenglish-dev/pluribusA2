@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: Pluribus</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        carol: {
+                            bg: '#0f172a',
+                            panel: '#1e293b',
+                            text: '#cbd5e1',
+                            accent: '#3b82f6'
+                        },
+                        hive: {
+                            bg: '#fef08a',
+                            panel: '#ffffff',
+                            text: '#1e293b',
+                            accent: '#eab308'
+                        }
+                    },
+                    fontFamily: {
+                        main: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           DYNAMIC THEME ENGINE: CAROL (DARK) vs THE HIVE MIND (YELLOW)
+           ================================================================== */
+        
+        :root {
+            /* Theme 1: Carol's Reality (Dark, Gloomy, Isolated) */
+            --bg-top: #0f172a;
+            --bg-bot: #020617;
+            --panel-bg: rgba(30, 41, 59, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6; 
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --border-color: #334155;
+            --btn-text: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        body.theme-hive {
+            /* Theme 2: The Hive Mind (Mustard/Golden Dark Mode - Eye Friendly) */
+            --bg-top: #8f6110;
+            --bg-bot: #5c3e07;
+            --panel-bg: rgba(15, 23, 42, 0.95); 
+            --text-main: #fef08a;
+            --text-muted: #cbd5e1;
+            --accent: #fde047; 
+            --accent-glow: rgba(253, 224, 71, 0.3);
+            --border-color: #ca8a04;
+            --btn-text: #0f172a;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            background-color: var(--bg-bot);
+            background-image: linear-gradient(135deg, var(--bg-top), var(--bg-bot));
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            transition: all 1s ease-in-out;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Typography */
+        h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+
+        /* Component Styles */
+        .px-panel {
+            background: var(--panel-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); box-shadow: var(--shadow);
+            border-radius: 1rem; transition: all 0.5s ease; position: relative;
+        }
+        body.theme-hive .px-panel { border-radius: 2rem; border: 4px solid #fff; }
+
+        .px-btn {
+            background-color: var(--accent); color: var(--btn-text);
+            font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 2px;
+            box-shadow: 0 8px 20px var(--accent-glow); transition: all 0.2s ease;
+            border-radius: 0.5rem; border: none; cursor: pointer;
+        }
+        body.theme-hive .px-btn { border-radius: 2rem; background-color: #fff; border: 2px solid var(--accent); }
+        body.theme-hive .px-btn:hover { background-color: var(--accent); color: #fff; }
+
+        .px-btn:hover:not(.theme-hive .px-btn) { transform: translateY(-3px); filter: brightness(1.1); box-shadow: 0 12px 25px var(--accent-glow); }
+        .px-btn:active { transform: translateY(1px); }
+
+        .btn-outline { background-color: transparent; border: 2px solid var(--border-color); color: var(--text-muted); transition: all 0.2s; border-radius: 0.5rem; font-weight: bold; }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* --- Scroll & Slide Layout --- */
+        .slide { display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; padding: 1.5rem; position: relative; z-index: 10; }
+        .slide.active { display: flex; animation: fadeUp 0.6s ease-out forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content { width: 100%; max-width: 950px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex-shrink: 0; padding: 2rem 0; margin: 0 auto; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- New A2 Mechanics --- */
+        /* Dropdown Selects */
+        select.px-select {
+            appearance: none; background-color: rgba(0,0,0,0.1); border: 2px solid var(--border-color);
+            color: var(--text-main); padding: 0.5rem 2rem 0.5rem 1rem; border-radius: 0.5rem;
+            font-weight: bold; cursor: pointer; transition: all 0.3s; text-align: center;
+        }
+        select.px-select:focus { outline: none; border-color: var(--accent); }
+        select.px-select.correct { background-color: #dcfce7; color: #166534; border-color: #22c55e; pointer-events: none; }
+        select.px-select.error { animation: shakeError 0.4s ease; border-color: #ef4444; color: #ef4444; }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); }
+        }
+
+        /* True/False Buttons */
+        .tf-btn { padding: 1rem 2rem; border-radius: 0.5rem; font-weight: 800; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; border: 2px solid var(--border-color); background: var(--panel-bg); color: var(--text-main); width: 100%; }
+        .tf-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .tf-btn.correct { background: #22c55e; color: white; border-color: #22c55e; pointer-events: none; }
+        .tf-btn.wrong { background: #ef4444; color: white; border-color: #ef4444; pointer-events: none; opacity: 0.5; }
+
+        /* Would You Rather Cards */
+        .wyr-card { border: 2px solid var(--border-color); border-radius: 1rem; padding: 2rem; cursor: pointer; transition: all 0.3s; background: var(--panel-bg); }
+        .wyr-card:hover { border-color: var(--accent); transform: scale(1.02); }
+        .wyr-card.selected { border-color: var(--accent); background: var(--accent-glow); }
+        .wyr-explain { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.4s ease; }
+        .wyr-card.selected .wyr-explain { max-height: 200px; opacity: 1; margin-top: 1rem; }
+
+        /* Follow-up Boxes */
+        .follow-up-box { background: rgba(0,0,0,0.05); border-left: 4px solid var(--accent); padding: 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-top: 1rem; text-align: left; }
+        
+        .speaking-starter { background: var(--panel-bg); border: 2px solid var(--border-color); border-left: 6px solid var(--accent); box-shadow: var(--shadow); padding: 1.25rem 1.5rem; margin-top: 1.5rem; text-align: left; border-radius: 0.5rem; }
+
+        /* --- THE HIVE MIND TRANSITION --- */
+        #hive-layer { position: fixed; inset: 0; background: #8f6110; z-index: 9999; display: none; opacity: 1; pointer-events: none; overflow: hidden; }
+        .smiley { position: absolute; font-size: 3rem; opacity: 0; animation: floatUp 3s ease-in forwards; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); }
+        .hive-active { display: block !important; animation: fadeOutHive 4s forwards; }
+        @keyframes floatUp { 0% { transform: translateY(100vh) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-20vh) scale(2); opacity: 0; } }
+        @keyframes fadeOutHive { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+        /* Praise Pop-up */
+        @keyframes toastUp { 0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; } 10% { transform: translate(-50%, 0) scale(1.1); opacity: 1; filter: drop-shadow(0 0 20px var(--accent-glow)); } 15% { transform: translate(-50%, 0) scale(1); opacity: 1; } 90% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; } }
+        .praise-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-[var(--btn-text)]">
+
+    <!-- THE HIVE MIND LAYER -->
+    <div id="hive-layer">
+        <div id="smileys-container"></div>
+        <div class="absolute inset-0 flex flex-col items-center justify-center font-main">
+            <span class="text-8xl mb-4 animate-bounce drop-shadow-lg">😊</span>
+            <span class="text-4xl mt-2 tracking-widest font-black uppercase text-center max-w-2xl px-4 text-yellow-100 drop-shadow-md">"WE JUST WANT TO HELP YOU"</span>
+        </div>
+    </div>
+
+    <!-- GIANT PRAISE POPUP -->
+    <div id="praise-popup" class="fixed top-[15%] left-1/2 hidden text-[var(--accent)] font-black text-2xl md:text-3xl text-center z-[10000] uppercase tracking-widest w-full pointer-events-none transform -translate-x-1/2 font-main">
+        <span id="praise-text" class="bg-[var(--panel-bg)] px-8 py-4 border-2 border-[var(--accent)] rounded-full shadow-2xl backdrop-blur-md"></span>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="fixed top-0 left-0 w-full h-16 px-panel rounded-none border-t-0 border-l-0 border-r-0 border-b-2 z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000">
+        <div class="flex items-center gap-3 md:gap-4">
+            <span class="text-2xl drop-shadow-md" id="header-icon">🌍</span>
+            <h1 class="font-main font-black tracking-widest text-lg text-[var(--text-main)] uppercase hidden md:block" id="header-title">The Real World</h1>
+            <span class="bg-[var(--accent-glow)] border border-[var(--accent)] text-[var(--text-main)] font-bold text-[10px] md:text-xs px-3 py-1 rounded-full tracking-widest uppercase">Level: A2</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-5">
+            <div class="flex items-center gap-2 bg-black/10 border border-[var(--border-color)] rounded-full px-3 py-1 shadow-inner hidden md:flex">
+                <span class="text-[10px] text-[var(--text-muted)] font-bold mr-1 uppercase tracking-widest">Feedback:</span>
+                <button onclick="triggerPraise('GOOD OPINION! 🗣️')" class="text-lg hover:scale-125 transition-transform">🗣️</button>
+                <button onclick="triggerPraise('GREAT GRAMMAR! ✍️')" class="text-lg hover:scale-125 transition-transform">✍️</button>
+                <button onclick="triggerPraise('YOU ARE FREE! 🕊️')" class="text-lg hover:scale-125 transition-transform">🕊️</button>
+            </div>
+            <button onclick="toggleFullscreen()" class="btn-outline px-4 py-1.5 text-[10px] md:text-xs uppercase tracking-widest hidden sm:block">Fullscreen</button>
+            <button onclick="toggleNotepad()" class="px-btn px-5 py-1.5 text-sm uppercase tracking-widest shadow-md">Notes</button>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="pt-16 pb-20 w-full flex-1 relative flex flex-col z-10 overflow-hidden double-click-area">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- ========================================== -->
+            <!-- ACT I: CAROL'S REALITY (Pages 1-6)         -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 1: COVER -->
+            <section class="slide active">
+                <div class="page-content">
+                    <div class="w-full max-w-[200px] md:max-w-[280px] px-panel p-2 mb-6 shadow-2xl relative border-[var(--border-color)] mx-auto flex justify-center bg-white transform -rotate-2 hover:rotate-0 transition-transform">
+                        <img src="https://acdn-us.mitiendanube.com/stores/004/687/740/products/pos-04502-a4c0a4dd046a4967cc17629722155535-1024-1024.webp" alt="Pluribus Cover" class="w-full h-auto object-cover opacity-90 rounded">
+                    </div>
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-[var(--accent)] mb-4 border border-[var(--accent)] px-4 py-1 rounded-full bg-black/50 backdrop-blur-sm shadow-md">WOLFLIX Masterclass</span>
+                    <h1 class="text-6xl md:text-8xl font-main font-black mb-2 text-[var(--text-main)] uppercase tracking-tighter drop-shadow-md">PLURIBUS</h1>
+                    <h2 class="text-lg md:text-2xl font-bold text-[var(--text-muted)] mb-10 uppercase tracking-widest bg-black/40 px-4 py-1 rounded-md inline-block">Out of many, one.</h2>
+                    
+                    <div class="px-panel p-6 mb-10 max-w-2xl text-center mx-auto border-t-4 border-[var(--accent)]">
+                        <p class="text-xl md:text-2xl font-serif italic text-[var(--text-main)] font-bold">
+                            "The most miserable person on Earth must save the world from happiness."
+                        </p>
+                    </div>
+                    
+                    <button onclick="nextSlide()" class="px-btn px-10 py-4 text-xl flex items-center gap-3 mx-auto">
+                        START CLASS
+                    </button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: TEACHER BRIEFING -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Directive 01</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">Teacher Briefing</h1>
+                    
+                    <div class="px-panel p-8 md:p-12 max-w-4xl w-full text-lg leading-relaxed text-left mx-auto">
+                        <p class="mb-4 font-bold text-2xl border-b border-[var(--border-color)] pb-3 text-[var(--text-main)]">This is an A2 (Pre-Intermediate) Masterclass.</p>
+                        <p class="mb-6 opacity-90 text-[var(--text-muted)]">This class explores a sci-fi world where everyone is forced to be happy. It is a great theme to encourage A2 students to give opinions and compare things.</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-xl border border-[var(--border-color)] mt-4">
+                            <h3 class="font-main uppercase text-lg mb-3 text-[var(--accent)] tracking-widest font-black">Goals:</h3>
+                            <ul class="list-none pl-2 text-base space-y-4 font-bold text-[var(--text-main)]">
+                                <li class="flex items-center gap-3"><span class="text-2xl">⚖️</span> <strong>Comparatives & Superlatives:</strong> How to compare people and things.</li>
+                                <li class="flex items-center gap-3"><span class="text-2xl">🗣️</span> <strong>Expressing Opinion:</strong> Saying "I think", "I prefer", "In my opinion".</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (HAPPINESS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Warm-Up 1</h2>
+                    <h1 class="text-5xl md:text-6xl font-main uppercase mb-10 font-black text-[var(--text-main)]">Happiness</h1>
+                    
+                    <div class="px-panel p-10 md:p-14 max-w-4xl w-full text-center mx-auto shadow-xl">
+                        <span class="text-7xl mb-8 block drop-shadow-md">😊</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "What makes you happy? Do you think it is possible to be happy 100% of the time?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-[var(--bg-top)]">
+                            <p class="font-bold text-[var(--accent)] text-xs mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium text-[var(--text-muted)]">"I am very happy when I..."</p>
+                            <p class="italic text-lg font-medium text-[var(--text-muted)] mt-2">"I don't think we can be happy 100% of the time because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (THE MISERABLE PERSON) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Warm-Up 2</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 font-black text-[var(--text-main)]">The Grumpy Person</h1>
+                    
+                    <div class="px-panel p-10 md:p-14 max-w-4xl w-full text-center border-t-4 border-[var(--accent)] mx-auto">
+                        <span class="text-7xl mb-8 block drop-shadow-md">😠</span>
+                        <p class="text-2xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "Think of the grumpiest or most miserable person you know. Why do you think they are like that?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-[var(--bg-top)] border-none">
+                            <p class="font-bold text-[var(--accent)] text-xs mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium text-[var(--text-main)]">"My [ friend / boss / uncle ] is very grumpy because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: THE PLOT -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">The Concept</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 font-black text-[var(--text-main)]">The "Happy" Virus</h1>
+                    
+                    <div class="px-panel p-10 max-w-4xl w-full text-left mx-auto border-l-8 border-[var(--accent)]">
+                        <p class="text-xl font-bold mb-6 text-[var(--text-main)] border-b border-[var(--border-color)] pb-4">Imagine a near future where a mysterious virus infects humanity, but it doesn't kill them. It makes them perfectly happy.</p>
+                        <ul class="text-lg space-y-4 text-[var(--text-muted)] font-medium mb-6">
+                            <li>🧠 <strong class="text-[var(--text-main)]">The Hive Mind:</strong> Everyone's brains connect into a single entity called "Pluribus".</li>
+                            <li>😃 <strong class="text-[var(--text-main)]">The Illusion:</strong> There is no more war, no crime, and no sadness. Everyone shares the same thoughts.</li>
+                            <li>⛓️ <strong class="text-[var(--text-main)]">The Cost:</strong> Humanity loses its free will and individuality. People act like smiling robots.</li>
+                        </ul>
+                        
+                        <div class="follow-up-box mt-4 bg-black/20">
+                            <p class="font-bold text-[var(--accent)] text-xs mb-1 tracking-widest uppercase">🗣️ Follow-up:</p>
+                            <p class="font-medium text-lg text-[var(--text-main)]">Would you trade your free will and your secrets to live in a world without war or sadness?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: THE PROTAGONIST -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">The Protagonist</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 font-black text-[var(--text-main)]">Carol Sturka</h1>
+                    
+                    <div class="px-panel p-10 max-w-4xl w-full text-center mx-auto border-t-4 border-gray-500">
+                        <span class="text-6xl mb-6 block">🌧️</span>
+                        <p class="text-xl font-bold mb-6 text-[var(--text-main)] leading-relaxed">
+                            Carol is deeply cynical. She is angry, lonely, and depressed. In fact, she is the <strong class="text-red-500">most miserable</strong> person on Earth.
+                        </p>
+                        <p class="text-xl font-bold text-[var(--accent)] mb-8 bg-black/30 p-4 rounded-lg border border-[var(--border-color)]">
+                            But her misery is her superpower. Because she is so sad, the "Happy Virus" cannot infect her. She is the last true human, and she must fight an entire world that wants to "cure" her.
+                        </p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg text-left border border-[var(--border-color)]">
+                            <p class="font-bold text-[var(--accent)] text-xs mb-1 tracking-widest uppercase">🗣️ Follow-up:</p>
+                            <p class="font-medium text-lg text-[var(--text-main)]">Can sadness or anger sometimes be a good thing? Do negative emotions protect us?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT II: COMPARATIVES & SUPERLATIVES        -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 7: GRAMMAR 1 (Comparatives) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Grammar Focus</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">Comparatives</h1>
+                    
+                    <div class="px-panel p-10 max-w-4xl mx-auto w-full text-left">
+                        <p class="text-xl font-bold mb-6 border-b border-[var(--border-color)] pb-4">We use comparatives to compare <strong class="text-[var(--accent)]">two</strong> things.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                                <h3 class="text-lg font-black text-gray-400 mb-2 uppercase">Short Words (+ er)</h3>
+                                <p class="text-lg font-bold">Happy ➔ <span class="text-green-500">Happier</span></p>
+                                <p class="text-lg font-bold">Sad ➔ <span class="text-blue-400">Sadder</span></p>
+                                <p class="text-sm italic text-[var(--text-muted)] mt-2">"The world is happier now."</p>
+                            </div>
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                                <h3 class="text-lg font-black text-gray-400 mb-2 uppercase">Long Words (More +)</h3>
+                                <p class="text-lg font-bold">Miserable ➔ <span class="text-red-500">More miserable</span></p>
+                                <p class="text-lg font-bold">Important ➔ <span class="text-purple-400">More important</span></p>
+                                <p class="text-sm italic text-[var(--text-muted)] mt-2">"Carol is more miserable than her friend."</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4 border border-[var(--accent)] rounded-lg text-center bg-[var(--accent-glow)]">
+                            <p class="font-bold">Irregular: Good ➔ Better / Bad ➔ Worse</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 8: GRAMMAR 2 (Superlatives) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Grammar Focus</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">Superlatives</h1>
+                    
+                    <div class="px-panel p-10 max-w-4xl mx-auto w-full text-left">
+                        <p class="text-xl font-bold mb-6 border-b border-[var(--border-color)] pb-4">We use superlatives to say something is the <strong class="text-[var(--accent)]">number 1</strong> in a group.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                                <h3 class="text-lg font-black text-gray-400 mb-2 uppercase">Short Words (The + est)</h3>
+                                <p class="text-lg font-bold">Happy ➔ <span class="text-green-500">The happiest</span></p>
+                                <p class="text-lg font-bold">Sad ➔ <span class="text-blue-400">The saddest</span></p>
+                                <p class="text-sm italic text-[var(--text-muted)] mt-2">"This is the happiest place on Earth."</p>
+                            </div>
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                                <h3 class="text-lg font-black text-gray-400 mb-2 uppercase">Long Words (The most +)</h3>
+                                <p class="text-lg font-bold">Miserable ➔ <span class="text-red-500">The most miserable</span></p>
+                                <p class="text-sm italic text-[var(--text-muted)] mt-2">"Carol is the most miserable person."</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4 border border-[var(--accent)] rounded-lg text-center bg-[var(--accent-glow)]">
+                            <p class="font-bold">Irregular: Good ➔ The best / Bad ➔ The worst</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 9: INTERACTIVE GRAMMAR (DROPDOWNS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">Decode the Message</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Select the correct grammar option from the dropdown menu to break the mind control.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full text-xl font-medium">
+                        <div class="px-panel p-6 text-left border-l-4 border-blue-500">
+                            <p class="mb-4 text-[var(--text-main)]">1. Carol thinks freedom is 
+                                <select class="px-select mx-2" onchange="checkSelect(this, 'better')">
+                                    <option value="">Choose...</option>
+                                    <option value="good">good</option>
+                                    <option value="better">better</option>
+                                    <option value="best">the best</option>
+                                </select> 
+                            than mind control.</p>
+                        </div>
+                        <div class="px-panel p-6 text-left border-l-4 border-red-500">
+                            <p class="mb-4 text-[var(--text-main)]">2. She is 
+                                <select class="px-select mx-2" onchange="checkSelect(this, 'the most')">
+                                    <option value="">Choose...</option>
+                                    <option value="more">more</option>
+                                    <option value="the most">the most</option>
+                                </select> 
+                            miserable person on Earth. Nobody is sadder.</p>
+                        </div>
+                        <div class="px-panel p-6 text-left border-l-4 border-green-500">
+                            <p class="mb-4 text-[var(--text-main)]">3. The people with the virus are much 
+                                <select class="px-select mx-2" onchange="checkSelect(this, 'happier')">
+                                    <option value="">Choose...</option>
+                                    <option value="happy">happy</option>
+                                    <option value="happier">happier</option>
+                                    <option value="the happiest">the happiest</option>
+                                </select> 
+                            now.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 10: VOCABULARY (SCI-FI TERMS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Vocabulary</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">Sci-Fi Lexicon</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Click the cards to reveal the meaning of these terms.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-5xl">
+                        <div class="px-panel p-6 text-center interactive-card" onclick="this.classList.toggle('open')">
+                            <h3 class="font-main font-black text-xl uppercase tracking-widest mb-2 text-white">Virus</h3>
+                            <div class="reveal-content text-left border-t border-[var(--border-color)] pt-4 mt-2">
+                                <p class="text-sm font-bold text-gray-300 mb-2">Something that spreads and changes people.</p>
+                                <div class="follow-up-box !mt-2 !p-3">
+                                    <p class="font-bold text-[var(--accent)] text-[10px] uppercase tracking-widest mb-1">🗣️ Prompt:</p>
+                                    <p class="font-medium text-xs text-white">Can happiness spread like a virus?</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-panel p-6 text-center interactive-card" onclick="this.classList.toggle('open')">
+                            <h3 class="font-main font-black text-xl uppercase tracking-widest mb-2 text-white">Immune</h3>
+                            <div class="reveal-content text-left border-t border-[var(--border-color)] pt-4 mt-2">
+                                <p class="text-sm font-bold text-gray-300 mb-2">Protected. You don't get the virus.</p>
+                                <div class="follow-up-box !mt-2 !p-3">
+                                    <p class="font-bold text-[var(--accent)] text-[10px] uppercase tracking-widest mb-1">🗣️ Prompt:</p>
+                                    <p class="font-medium text-xs text-white">Are you immune to stress?</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-panel p-6 text-center interactive-card" onclick="this.classList.toggle('open')">
+                            <h3 class="font-main font-black text-xl uppercase tracking-widest mb-2 text-white">Free Will</h3>
+                            <div class="reveal-content text-left border-t border-[var(--border-color)] pt-4 mt-2">
+                                <p class="text-sm font-bold text-gray-300 mb-2">The ability to choose for yourself.</p>
+                                <div class="follow-up-box !mt-2 !p-3">
+                                    <p class="font-bold text-[var(--accent)] text-[10px] uppercase tracking-widest mb-1">🗣️ Prompt:</p>
+                                    <p class="font-medium text-xs text-white">Is free will more important than safety?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 11: VOCABULARY (EMOTIONS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Vocabulary</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">Emotions</h1>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-5xl mx-auto mb-8">
+                        <div class="px-panel p-6 text-center border-t-4 border-red-500">
+                            <span class="text-4xl block mb-2">😭</span>
+                            <h3 class="font-bold text-lg text-white">Miserable</h3>
+                            <p class="text-xs text-gray-400">Very sad</p>
+                        </div>
+                        <div class="px-panel p-6 text-center border-t-4 border-blue-500">
+                            <span class="text-4xl block mb-2">👤</span>
+                            <h3 class="font-bold text-lg text-white">Lonely</h3>
+                            <p class="text-xs text-gray-400">Feeling alone</p>
+                        </div>
+                        <div class="px-panel p-6 text-center border-t-4 border-orange-500">
+                            <span class="text-4xl block mb-2">😡</span>
+                            <h3 class="font-bold text-lg text-white">Furious</h3>
+                            <p class="text-xs text-gray-400">Very angry</p>
+                        </div>
+                        <div class="px-panel p-6 text-center border-t-4 border-green-500">
+                            <span class="text-4xl block mb-2">🤩</span>
+                            <h3 class="font-bold text-lg text-white">Joyful</h3>
+                            <p class="text-xs text-gray-400">Very happy</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-[var(--bg-top)] p-6 rounded-lg text-left border border-[var(--border-color)] w-full max-w-3xl mx-auto shadow-md">
+                        <p class="font-bold text-[var(--accent)] text-xs mb-3 tracking-widest uppercase">🗣️ Discussion Prompts:</p>
+                        <p class="font-medium text-lg text-[var(--text-main)] mb-3">1. In what situations do you feel absolutely furious?</p>
+                        <p class="font-medium text-lg text-[var(--text-main)]">2. What is the difference between being "alone" and feeling "lonely"?</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 12: DEEP DISCUSSION -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Discussion</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 font-black text-[var(--text-main)]">A Perfect World?</h1>
+                    
+                    <div class="px-panel p-10 md:p-12 max-w-4xl w-full text-center mx-auto shadow-xl">
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "If a magical virus could eliminate all sadness and anger from the world today, would you take it?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-[var(--bg-top)]">
+                            <p class="font-bold text-[var(--accent)] text-xs mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium text-[var(--text-main)]">"Yes, I would take it because..."</p>
+                            <p class="italic text-lg font-medium text-[var(--text-main)] mt-2">"No, because without sadness we can't..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT III: THE HIVE MIND (Transition)        -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 13: THE WOW MECHANIC (SMILEYS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-main font-bold tracking-widest mb-4 uppercase text-sm text-[var(--accent)] animate-pulse">Warning</h2>
+                        <h1 class="text-5xl md:text-7xl font-main uppercase mb-10 font-black text-[var(--text-main)]">They Are Here</h1>
+                        
+                        <p class="text-xl font-bold mb-12 opacity-80 max-w-2xl text-[var(--text-muted)]">
+                            "The World is trying to connect with us. They want us to join them."
+                        </p>
+                        
+                        <button onclick="triggerHiveMind()" class="px-btn px-12 py-6 text-2xl w-full max-w-sm shadow-[0_0_30px_rgba(59,130,246,0.4)]" id="hive-btn">
+                            LET THEM IN
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- THEME SHIFTS TO PLURIBUS / HIVE MIND HERE  -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 14: SCREENING PREP (HIVE MODE) -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center w-full">
+                        <span class="text-7xl mb-6 block">📺</span>
+                        <h2 class="font-main font-bold tracking-widest mb-3 uppercase text-xs text-[var(--accent)]">Video Prep</h2>
+                        <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 font-black text-[var(--text-main)]">The Pluribus Trailer</h1>
+                        
+                        <div class="px-panel p-8 md:p-10 max-w-3xl text-lg leading-relaxed text-left w-full border-l-8 border-l-[var(--accent)]">
+                            <p class="mb-4 font-bold text-[var(--text-main)] border-b border-[var(--border-color)] pb-4">
+                                Carol is alone. Everyone else is happy. Watch the trailer for the new Apple TV series.
+                            </p>
+                            <p class="mb-2 font-bold text-[var(--text-muted)]">> Look at the faces of the "Happy" people.</p>
+                            <p class="mb-2 font-bold text-[var(--text-muted)]">> Look at Carol's face (the woman with the gun/knife).</p>
+                            <p class="font-bold text-[var(--accent)]">> Are they really helping her?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 15: THE SCREENING ROOM -->
+            <section class="slide h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Global Feed</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 text-center font-black text-[var(--text-main)]">Pluribus</h1>
+                    
+                    <div class="w-full aspect-video rounded-xl overflow-hidden border-4 border-[var(--border-color)] bg-black shadow-xl relative shrink-0">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/a6lzvWby9UE?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 16: POST-TRAILER: TRUE OR FALSE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Comprehension</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 text-center font-black text-[var(--text-main)]">True or False?</h1>
+                    
+                    <div class="space-y-8 max-w-3xl mx-auto w-full">
+                        <div class="px-panel p-8 text-center">
+                            <p class="font-bold text-xl mb-6 text-[var(--text-main)]">1. Carol wants to join the happy people.</p>
+                            <div class="flex gap-4 justify-center">
+                                <button class="tf-btn" onclick="checkTF(this, false, 1)">True</button>
+                                <button class="tf-btn" onclick="checkTF(this, true, 1)">False</button>
+                            </div>
+                            <p id="tf-exp-1" class="hidden mt-4 text-green-600 font-bold">Correct! Carol fights them. She doesn't want to join.</p>
+                        </div>
+                        
+                        <div class="px-panel p-8 text-center">
+                            <p class="font-bold text-xl mb-6 text-[var(--text-main)]">2. The happy people act exactly the same.</p>
+                            <div class="flex gap-4 justify-center">
+                                <button class="tf-btn" onclick="checkTF(this, true, 2)">True</button>
+                                <button class="tf-btn" onclick="checkTF(this, false, 2)">False</button>
+                            </div>
+                            <p id="tf-exp-2" class="hidden mt-4 text-green-600 font-bold">Correct! They are a Hive Mind. They speak and act together.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 17: THE CREEPY SMILE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Observation</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 text-center font-black text-[var(--text-main)]">The Smile</h1>
+                    
+                    <div class="px-panel p-12 max-w-4xl mx-auto w-full text-center border-t-8 border-[var(--accent)]">
+                        <span class="text-7xl mb-6 block">😶</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-8 text-[var(--text-main)]">
+                            "In the trailer, the happy people always smile, but they look creepy (assustadores). Why do you think a perfect smile can be scary?"
+                        </p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg text-left border border-[var(--border-color)]">
+                            <p class="font-bold text-[var(--accent)] font-main text-xs mb-2 tracking-widest uppercase">🗣️ Prompt:</p>
+                            <p class="italic text-lg text-[var(--text-muted)] font-medium">"I think it is scary because it is not..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 18: APPLIED GRAMMAR (Compare them) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Applied Grammar</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 text-center font-black text-[var(--text-main)]">Compare Them</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Select the correct words to complete the comparison.</p>
+
+                    <div class="space-y-6 max-w-3xl mx-auto w-full text-xl font-medium">
+                        <div class="px-panel p-6 text-center">
+                            <p class="mb-4 text-[var(--text-main)]">Carol is much 
+                                <select class="px-select mx-2" onchange="checkSelect(this, 'sadder')">
+                                    <option value="">...</option>
+                                    <option value="sad">sad</option>
+                                    <option value="sadder">sadder</option>
+                                </select> 
+                            than the other people.</p>
+                        </div>
+                        <div class="px-panel p-6 text-center">
+                            <p class="mb-4 text-[var(--text-main)]">The people think life is 
+                                <select class="px-select mx-2" onchange="checkSelect(this, 'better')">
+                                    <option value="">...</option>
+                                    <option value="good">good</option>
+                                    <option value="better">better</option>
+                                </select> 
+                            when everyone is connected.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT IV: OPINIONS AND DEBATES               -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 19: EXPRESSING OPINION -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Speaking Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 text-center font-black text-[var(--text-main)]">How to speak</h1>
+                    
+                    <div class="px-panel p-10 max-w-4xl mx-auto w-full text-left">
+                        <p class="text-xl font-bold mb-6 text-[var(--text-main)]">Use these phrases to give your opinion in the next games.</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg mb-4 border border-[var(--border-color)]">
+                            <p class="text-2xl font-bold text-[var(--accent)] mb-2">"I think..." / "I believe..."</p>
+                            <p class="text-lg text-[var(--text-muted)]">Use this for a normal opinion.</p>
+                        </div>
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                            <p class="text-2xl font-bold text-green-600 mb-2">"In my opinion..."</p>
+                            <p class="text-lg text-[var(--text-muted)]">Use this to sound more professional.</p>
+                        </div>
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg mt-4 border border-[var(--border-color)]">
+                            <p class="text-2xl font-bold text-blue-600 mb-2">"I prefer..."</p>
+                            <p class="text-lg text-[var(--text-muted)]">Use this when you choose between two things.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 20: REAL WORLD (CONFORMITY) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Real World</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 text-center font-black text-[var(--text-main)]">Social Media</h1>
+                    
+                    <div class="px-panel p-10 max-w-4xl mx-auto w-full text-center shadow-lg">
+                        <span class="text-6xl mb-6 block">📱</span>
+                        <p class="text-xl md:text-2xl font-bold mb-6 text-[var(--text-main)] leading-relaxed">
+                            "In the series, people act exactly the same. Do you think Social Media already makes people act, dress, and think exactly the same today?"
+                        </p>
+                        <div class="speaking-starter mx-auto max-w-xl text-left bg-[var(--bg-top)]">
+                            <p class="font-bold text-[var(--accent)] font-main text-xs mb-1 tracking-widest uppercase">🗣️ Your Opinion:</p>
+                            <p class="italic text-lg font-medium text-[var(--text-muted)]">"In my opinion, yes. Because on Instagram people..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 21: WOULD YOU RATHER 1 -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Interactive Debate</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 text-center font-black text-[var(--text-main)]">Would You Rather?</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Choose your path and explain your choice to the teacher.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
+                        <div class="wyr-card text-center" onclick="selectWyr(this, 1)">
+                            <span class="text-6xl block mb-4">🙂</span>
+                            <h3 class="text-2xl font-black mb-2 text-[var(--text-main)]">Be Happy but Controlled</h3>
+                            <p class="text-sm font-medium text-[var(--text-muted)]">You never feel sad, but you have no free will.</p>
+                            <div class="wyr-explain">
+                                <p class="font-bold text-sm text-[var(--accent)] mb-2 uppercase">Why did you choose this?</p>
+                                <p class="text-sm italic font-medium text-[var(--text-main)]">"I prefer this because..."</p>
+                            </div>
+                        </div>
+                        <div class="wyr-card text-center" onclick="selectWyr(this, 1)">
+                            <span class="text-6xl block mb-4">🦅</span>
+                            <h3 class="text-2xl font-black mb-2 text-[var(--text-main)]">Be Free but Miserable</h3>
+                            <p class="text-sm font-medium text-[var(--text-muted)]">You can choose your life, but life is hard and sad.</p>
+                            <div class="wyr-explain">
+                                <p class="font-bold text-sm text-[var(--accent)] mb-2 uppercase">Why did you choose this?</p>
+                                <p class="text-sm italic font-medium text-[var(--text-main)]">"I prefer this because..."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 22: WOULD YOU RATHER 2 -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Interactive Debate</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-8 text-center font-black text-[var(--text-main)]">Would You Rather?</h1>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
+                        <div class="wyr-card text-center" onclick="selectWyr(this, 2)">
+                            <span class="text-6xl block mb-4">🧠</span>
+                            <h3 class="text-2xl font-black mb-2 text-[var(--text-main)]">Share a Hive Mind</h3>
+                            <p class="text-sm font-medium text-[var(--text-muted)]">You know what everyone is thinking. You are never alone.</p>
+                            <div class="wyr-explain">
+                                <p class="font-bold text-sm text-[var(--accent)] mb-2 uppercase">Why did you choose this?</p>
+                                <p class="text-sm italic font-medium text-[var(--text-main)]">"I believe this is better because..."</p>
+                            </div>
+                        </div>
+                        <div class="wyr-card text-center" onclick="selectWyr(this, 2)">
+                            <span class="text-6xl block mb-4">🤐</span>
+                            <h3 class="text-2xl font-black mb-2 text-[var(--text-main)]">Keep your secrets</h3>
+                            <p class="text-sm font-medium text-[var(--text-muted)]">No one knows what you think. You are alone.</p>
+                            <div class="wyr-explain">
+                                <p class="font-bold text-sm text-[var(--accent)] mb-2 uppercase">Why did you choose this?</p>
+                                <p class="text-sm italic font-medium text-[var(--text-main)]">"In my opinion, this is better because..."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 23: THE DILEMMA (FORCED HELP) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)] text-center">Deep Discussion</h2>
+                    <h1 class="text-4xl md:text-6xl font-main uppercase mb-10 text-center font-black text-[var(--text-main)]">Forced Help</h1>
+                    
+                    <div class="px-panel p-12 max-w-4xl mx-auto w-full text-center border-t-8 border-red-500">
+                        <span class="text-7xl mb-6 block">🤝</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-8 text-[var(--text-main)]">
+                            "In the series, The World forces Carol to be happy because they think they are helping her. If someone forces you to accept help, is it really help?"
+                        </p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg text-left border border-[var(--border-color)]">
+                            <p class="font-bold text-[var(--accent)] font-main text-xs mb-2 tracking-widest uppercase">🗣️ Your Opinion:</p>
+                            <p class="italic text-lg text-[var(--text-muted)] font-medium">"I think true help must be..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 24: HOMEWORK -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Post-Class Assignment</h2>
+                    <h1 class="text-5xl md:text-7xl font-main uppercase mb-10 font-black text-[var(--text-main)]">The Message</h1>
+                    
+                    <div class="px-panel p-10 max-w-3xl w-full border border-gray-600 bg-white relative shadow-2xl">
+                        <div class="absolute -top-4 -right-4 bg-blue-600 text-white font-black uppercase tracking-widest px-6 py-2 text-xs rounded-full shadow-lg">HOMEWORK</div>
+                        <h3 class="text-2xl font-black mb-6 uppercase border-b border-gray-300 pb-3 tracking-widest text-gray-900">A Letter to the Hive Mind</h3>
+                        <p class="text-lg leading-relaxed font-bold mb-6 text-gray-800 text-left">
+                            "Imagine you are Carol. Write a short message (50-100 words) to 'The World' explaining why you don't want their virus."
+                        </p>
+                        <ul class="list-disc pl-6 text-base font-bold space-y-3 text-gray-900 text-left">
+                            <li>Use <strong class="text-blue-600">Comparatives</strong> (ex: Freedom is better than...).</li>
+                            <li>Use phrases to express your <strong class="text-green-700">Opinion</strong> (ex: I believe...).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 25: RATING & REBOOT -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-main font-bold tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Session Complete</h2>
+                    <h1 class="text-5xl md:text-7xl font-main uppercase mb-10 font-black text-[var(--text-main)]">Disconnecting</h1>
+                    
+                    <div class="px-panel p-8 text-center flex flex-col justify-center border border-[var(--border-color)] max-w-2xl mx-auto w-full mb-12">
+                        <p class="mb-6 text-lg font-bold text-[var(--text-muted)] uppercase tracking-widest">Rate the creepiness of this trailer:</p>
+                        <div class="flex justify-center gap-3 md:gap-6 mb-8">
+                            <button onclick="rate(1)" class="smile-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🙂</button>
+                            <button onclick="rate(2)" class="smile-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🙂</button>
+                            <button onclick="rate(3)" class="smile-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🙂</button>
+                            <button onclick="rate(4)" class="smile-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🙂</button>
+                            <button onclick="rate(5)" class="smile-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🙂</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-3 bg-[var(--bg-bot)] rounded-lg font-bold text-sm text-center uppercase tracking-widest text-[var(--accent)] w-max mx-auto border border-[var(--border-color)]">> RATED <span id="star-c" class="text-[var(--text-main)] mx-2 font-black text-2xl"></span> SMILES.</div>
+                    </div>
+
+                    <button onclick="window.location.reload();" class="px-btn px-12 py-5 text-xl">
+                        RETURN TO REALITY
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-[var(--panel-bg)] border-t border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-xl tracking-widest uppercase text-[var(--accent)] font-main">WOLFLIX</span>
+            <span class="text-xs uppercase tracking-widest border-l border-[var(--border-color)] pl-3 opacity-70 font-bold text-[var(--text-main)]">Masterclass</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors text-[var(--text-main)] shadow-sm font-bold bg-[var(--bg-top)]" id="btn-prev">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 md:w-40 bg-[var(--bg-bot)] h-2 md:h-3 rounded-full overflow-hidden border border-[var(--border-color)] shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--accent)] w-0 transition-all duration-300 shadow-md"></div>
+            </div>
+            <button onclick="nextSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors text-[var(--text-main)] shadow-sm font-bold bg-[var(--bg-top)]" id="btn-next">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-main text-[var(--text-muted)]">
+            <span id="page-num" class="text-[var(--accent)] ml-1 font-black">01</span> <span class="opacity-50 text-xs">/ 25</span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[var(--bg-top)] border-l border-[var(--border-color)] z-50 translate-x-full flex flex-col shadow-2xl transition-transform duration-500">
+        <div class="p-6 border-b border-[var(--border-color)] bg-[var(--panel-bg)] flex justify-between items-center shadow-sm">
+            <h2 class="font-bold text-[var(--accent)] uppercase tracking-widest text-lg font-main">Analysis Notes</h2>
+            <button onclick="toggleNotepad()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] font-black text-2xl px-2 transition-colors">✕</button>
+        </div>
+        <textarea class="flex-1 w-full bg-transparent p-8 font-main font-medium text-gray-800 text-lg leading-relaxed outline-none resize-none placeholder:text-gray-400" placeholder="Type student feedback or opinions here..."></textarea>
+    </aside>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isHiveMind = false;
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            document.getElementById('btn-next').disabled = currentSlide === totalSlides - 1;
+            
+            // Pausa o iframe se sair da página de vídeo
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src; 
+            });
+
+            // Fallback for Hive Mind Mode
+            if (currentSlide >= 13 && !document.body.classList.contains('theme-hive')) {
+                document.body.classList.add('theme-hive');
+                document.getElementById('header-title').innerText = "THE HIVE MIND";
+            } else if (currentSlide < 12 && document.body.classList.contains('theme-hive')) {
+                document.body.classList.remove('theme-hive');
+                document.getElementById('header-title').innerText = "The Real World";
+                const btn = document.getElementById('hive-btn');
+                if(btn) btn.disabled = false;
+                isHiveMind = false;
+            }
+
+            slides[currentSlide].scrollTo(0,0);
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 2. Fullscreen & Notepad ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) {
+                    const promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                } else {
+                    const promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                }
+            } catch (err) { console.warn(err); }
+        }
+
+        function toggleNotepad() { document.getElementById('notepad-panel').classList.toggle('translate-x-full'); }
+
+        // --- 3. Praise System ---
+        function triggerPraise(main) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            textContainer.innerHTML = `${main}`;
+            popup.classList.remove('hidden', 'praise-anim');
+            void popup.offsetWidth;
+            popup.classList.add('praise-anim');
+            setTimeout(() => { popup.classList.remove('praise-anim'); popup.classList.add('hidden'); }, 2500);
+        }
+
+        // --- 4. THE HIVE MIND TRANSITION (WOW Mechanic) ---
+        function generateSmileys() {
+            const container = document.getElementById('smileys-container');
+            container.innerHTML = '';
+            for(let i=0; i<30; i++) {
+                const smile = document.createElement('div');
+                smile.className = 'smiley';
+                smile.innerText = '😊';
+                smile.style.left = `${Math.random() * 100}vw`;
+                smile.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                smile.style.animationDelay = `${Math.random() * 1}s`;
+                container.appendChild(smile);
+            }
+        }
+
+        function triggerHiveMind() {
+            if (isHiveMind) { nextSlide(); return; }
+            
+            const btn = document.getElementById('hive-btn');
+            if (btn) btn.disabled = true;
+            
+            const overlay = document.getElementById('hive-layer');
+            generateSmileys();
+            overlay.classList.add('hive-active');
+            
+            setTimeout(() => {
+                document.body.classList.add('theme-hive');
+                document.getElementById('header-title').innerText = "THE HIVE MIND";
+                isHiveMind = true;
+            }, 1500);
+
+            setTimeout(() => {
+                nextSlide(); 
+                overlay.classList.remove('hive-active');
+            }, 3500);
+        }
+
+        // --- 5. New Mechanics (Dropdown & True/False & Would You Rather) ---
+        function checkSelect(selectEl, correctValue) {
+            if(selectEl.value === correctValue) {
+                selectEl.classList.add('correct');
+                selectEl.classList.remove('error');
+                triggerPraise('CORRECT! 👍');
+            } else if (selectEl.value !== "") {
+                selectEl.classList.add('error');
+                setTimeout(() => selectEl.classList.remove('error'), 400);
+            }
+        }
+
+        function checkTF(btn, isCorrect, questionNum) {
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('.tf-btn');
+            buttons.forEach(b => b.classList.remove('correct', 'wrong'));
+            
+            if(isCorrect) {
+                btn.classList.add('correct');
+                document.getElementById('tf-exp-' + questionNum).classList.remove('hidden');
+                triggerPraise('GOOD LOGIC! 🧠');
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => btn.classList.remove('wrong'), 800);
+            }
+        }
+
+        function selectWyr(card, groupNum) {
+            // Find all cards in this group (row/grid) and unselect them
+            const container = card.parentElement;
+            const cards = container.querySelectorAll('.wyr-card');
+            cards.forEach(c => c.classList.remove('selected'));
+            
+            // Select the clicked one
+            card.classList.add('selected');
+        }
+
+        // --- 6. Rating ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.smile-rating');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 0 15px rgba(234, 179, 8, 0.8))";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
